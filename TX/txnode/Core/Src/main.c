@@ -50,7 +50,7 @@ FDCAN_HandleTypeDef hfdcan1;
 TIM_HandleTypeDef htim6;
 
 /* USER CODE BEGIN PV */
-volatile uint32_t txCount = 0;
+volatile uint16_t tx_seq = 0;
 #define BUF_SIZE 32
 
 uint16_t canBuf[BUF_SIZE][8];
@@ -60,6 +60,8 @@ volatile uint8_t rIdx = 0;
 uint16_t ADCbuffer[16];
 FDCAN_TxHeaderTypeDef txHeader;
 volatile uint16_t decimation = 0;
+
+
 
 /* USER CODE END PV */
 
@@ -127,7 +129,7 @@ int main(void)
   HAL_FDCAN_Start(&hfdcan1);
 
   /* Konfigurera TX frame */
-  txHeader.Identifier = 0x102;
+  txHeader.Identifier = 0x103;
   txHeader.IdType = FDCAN_STANDARD_ID;
   txHeader.TxFrameType = FDCAN_DATA_FRAME;
   txHeader.DataLength = FDCAN_DLC_BYTES_16;
@@ -168,38 +170,42 @@ int main(void)
           uint8_t txData[16];
           char msg[100];
 
-          // Packa CAN data
-          for (int i = 0; i < 8; i++)
+          uint16_t seq = tx_seq++;   // ENDA increment
+
+          // pack seq
+          txData[0] = seq >> 8;
+          txData[1] = seq & 0xFF;
+
+          // pack 7 samples
+          for (int i = 0; i < 7; i++)
           {
-              txData[2*i]   = canBuf[rIdx][i] >> 8;
-              txData[2*i+1] = canBuf[rIdx][i] & 0xFF;
+              txData[2 + 2*i]     = canBuf[rIdx][i] >> 8;
+              txData[2 + 2*i + 1] = canBuf[rIdx][i] & 0xFF;
           }
 
-          // Skicka CAN
+          // CAN send
           if (HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1) > 0)
           {
               HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &txHeader, txData);
           }
 
-          // Skicka UART
-          sprintf(msg, "%d %d %d %d %d %d %d %d\r\n",
+          // UART debug
+          sprintf(msg, "SEQ:%u %d %d %d %d %d %d %d\r\n",
+              seq,
               canBuf[rIdx][0],
               canBuf[rIdx][1],
               canBuf[rIdx][2],
               canBuf[rIdx][3],
               canBuf[rIdx][4],
               canBuf[rIdx][5],
-              canBuf[rIdx][6],
-              canBuf[rIdx][7]);
+              canBuf[rIdx][6]);
 
-          HAL_UART_Transmit(&hcom_uart[COM1], (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
+          //HAL_UART_Transmit(&hcom_uart[COM1], (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
 
-          // Flytta index SIST
           rIdx = (rIdx + 1) % BUF_SIZE;
       }
-  }
     /* USER CODE END WHILE */
-
+  }
     /* USER CODE BEGIN 3 */
 
   /* USER CODE END 3 */

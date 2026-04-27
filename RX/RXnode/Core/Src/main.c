@@ -47,7 +47,8 @@ extern struct netif gnetif;
 
 /* USER CODE END PD */
 
-/* Private macro -------------------------------------------------------------*/
+/* Private macro --------
+ * -----------------------------------------------------*/
 /* USER CODE BEGIN PM */
 
 /* USER CODE END PM */
@@ -210,40 +211,55 @@ int main(void)
                   //---------------- NODE 1 ----------------
                   if (g_rxHeader.Identifier == 0x101)
                   {
-                      uint16_t samples[8];
+                      uint16_t seq1 = (g_rxData[0] << 8) | g_rxData[1];
 
-                      for (int i = 0; i < 8; i++)
-                          samples[i] = (g_rxData[2*i] << 8) | g_rxData[2*i+1];
+                      uint16_t samples[7];
 
-                      sprintf(msg, "ID:0x101 %u %u %u %u %u %u %u %u\r\n",
-                              samples[0], samples[1], samples[2], samples[3],
-                              samples[4], samples[5], samples[6], samples[7]);
+                      for (int i = 0; i < 7; i++)
+                      {
+                          samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
+                      }
+
+                      sprintf(msg, "ID:0x101 seq1:%u %u %u %u %u %u %u %u\r\n",
+                              seq1,
+                              samples[0], samples[1], samples[2],
+                              samples[3], samples[4], samples[5], samples[6]);
                   }
 
                   //---------------- NODE 2 ----------------
                   else if (g_rxHeader.Identifier == 0x102)
                   {
-                      uint16_t samples[8];
+                      uint16_t seq2 = (g_rxData[0] << 8) | g_rxData[1];
 
-                      for (int i = 0; i < 8; i++)
-                          samples[i] = (g_rxData[2*i] << 8) | g_rxData[2*i+1];
+                      uint16_t samples[7];
 
-                      sprintf(msg, "ID:0x102 %u %u %u %u %u %u %u %u\r\n",
-                              samples[0], samples[1], samples[2], samples[3],
-                              samples[4], samples[5], samples[6], samples[7]);
+                      for (int i = 0; i < 7; i++)
+                      {
+                          samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
+                      }
+
+                      sprintf(msg, "ID:0x102 seq2:%u %u %u %u %u %u %u %u\r\n",
+                              seq2,
+                              samples[0], samples[1], samples[2],
+                              samples[3], samples[4], samples[5], samples[6]);
                   }
 
                   //---------------- NODE 3 ----------------
                   else if (g_rxHeader.Identifier == 0x103)
                   {
-                      uint16_t samples[8];
+                      uint16_t seq3 = (g_rxData[0] << 8) | g_rxData[1];
 
-                      for (int i = 0; i < 8; i++)
-                          samples[i] = (g_rxData[2*i] << 8) | g_rxData[2*i+1];
+                      uint16_t samples[7];
 
-                      sprintf(msg, "ID:0x103 %u %u %u %u %u %u %u %u\r\n",
-                              samples[0], samples[1], samples[2], samples[3],
-                              samples[4], samples[5], samples[6], samples[7]);
+                      for (int i = 0; i < 7; i++)
+                      {
+                          samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
+                      }
+
+                      sprintf(msg, "ID:0x103 seq3:%u %u %u %u %u %u %u %u\r\n",
+                              seq3,
+                              samples[0], samples[1], samples[2],
+                              samples[3], samples[4], samples[5], samples[6]);
                   }
                   else
                   {

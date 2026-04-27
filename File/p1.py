@@ -2,25 +2,36 @@ import socket
 import time
 import os
 
+# === CONFIG ===
+SAVE_DIR = r"C:\Aanalys\CanFD-ADC\File"
+FILE_NAME = "udp_log.csv"
+PORT = 5005
+
 # skapa mapp
-os.makedirs(r"C:\CAN\File", exist_ok=True)
+os.makedirs(SAVE_DIR, exist_ok=True)
 
+file_path = os.path.join(SAVE_DIR, FILE_NAME)
+
+# UDP socket
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.bind(("0.0.0.0", 5005))
+sock.bind(("0.0.0.0", PORT))
 
-print("Listening on UDP port 5005...\n")
+print(f"Listening on UDP port {PORT}...\n")
+print(f"Saving to: {file_path}\n")
 
-file_path = r"C:\CAN\File\udp_log.csv"
-
-with open(file_path, "a") as f:
+with open(file_path, "a", buffering=1) as f:
     while True:
         data, addr = sock.recvfrom(1024)
-        text = data.decode(errors="ignore").strip()
+
+        try:
+            text = data.decode(errors="ignore").strip()
+        except:
+            text = str(data)
 
         timestamp = time.strftime("%H:%M:%S")
 
-        # terminal output 
+        # terminal
         print(f"[{timestamp}] {addr[0]} -> {text}")
 
-        # fil output
+        # file
         f.write(f"{timestamp},{addr[0]},{text}\n")
