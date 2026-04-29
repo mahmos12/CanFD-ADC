@@ -87,6 +87,13 @@ static void MX_FDCAN1_Init(void);
 /* USER CODE BEGIN 0 */
 extern struct netif gnetif;
 
+#define CPU_HZ 96000000UL
+
+static inline uint32_t micros(void)
+{
+    return DWT->CYCCNT / (CPU_HZ / 1000000UL);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -116,6 +123,7 @@ int main(void)
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
+
   /* USER CODE BEGIN Init */
 
   /* USER CODE END Init */
@@ -124,6 +132,9 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+  DWT->CYCCNT = 0;
 
   /* USER CODE END SysInit */
 
@@ -163,7 +174,7 @@ int main(void)
       Error_Handler();
   }
 
-  IP4_ADDR(&dest_ip, 192,168,2,162);  					// My_PC_IP
+  IP4_ADDR(&dest_ip, 192,168,000,000);  					// My_PC_IP
   if (udp_connect(upcb, &dest_ip, 5005) != ERR_OK)  	// port
   {
       Error_Handler();
@@ -204,6 +215,8 @@ int main(void)
       {
           if (HAL_FDCAN_GetRxMessage(&hfdcan1, FDCAN_RX_FIFO0, &g_rxHeader, g_rxData) == HAL_OK)
           {
+        	  uint32_t ts = micros();
+
               if (g_rxHeader.DataLength == FDCAN_DLC_BYTES_16)
               {
                   char msg[120];
@@ -220,7 +233,8 @@ int main(void)
                           samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
                       }
 
-                      sprintf(msg, "ID:0x101 seq1:%u %u %u %u %u %u %u %u\r\n",
+                      sprintf(msg, " TS:%lu ID:0x101 seq1:%u %u %u %u %u %u %u %u\r\n",
+                    		  ts,
                               seq1,
                               samples[0], samples[1], samples[2],
                               samples[3], samples[4], samples[5], samples[6]);
@@ -238,7 +252,8 @@ int main(void)
                           samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
                       }
 
-                      sprintf(msg, "ID:0x102 seq2:%u %u %u %u %u %u %u %u\r\n",
+                      sprintf(msg, " TS:%lu ID:0x102 seq2:%u %u %u %u %u %u %u %u\r\n",
+                    		  ts,
                               seq2,
                               samples[0], samples[1], samples[2],
                               samples[3], samples[4], samples[5], samples[6]);
@@ -256,7 +271,8 @@ int main(void)
                           samples[i] = (g_rxData[2 + 2*i] << 8) | g_rxData[3 + 2*i];
                       }
 
-                      sprintf(msg, "ID:0x103 seq3:%u %u %u %u %u %u %u %u\r\n",
+                      sprintf(msg, " TS:%lu ID:0x103 seq3:%u %u %u %u %u %u %u %u\r\n",
+                    		  ts,
                               seq3,
                               samples[0], samples[1], samples[2],
                               samples[3], samples[4], samples[5], samples[6]);

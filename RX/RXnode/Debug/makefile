@@ -71,8 +71,8 @@ all: main-build
 main-build: RXnode.elf secondary-outputs
 
 # Tool invocations
-RXnode.elf RXnode.map: $(OBJS) $(USER_OBJS) C:\Aanalys\CanFD-ADC\RX\RXnode\STM32H723ZGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "RXnode.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\Aanalys\CanFD-ADC\RX\RXnode\STM32H723ZGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RXnode.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+RXnode.elf RXnode.map: $(OBJS) $(USER_OBJS) C:\CANFD\CanFD-ADC\RX\RXnode\STM32H723ZGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "RXnode.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\CANFD\CanFD-ADC\RX\RXnode\STM32H723ZGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RXnode.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
